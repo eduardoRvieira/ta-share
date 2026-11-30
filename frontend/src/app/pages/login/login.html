@@ -106,14 +106,27 @@
             </div>
           </div>
 
+          @if (tipoPessoa === 'PJ') {
+            <div role="status" class="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-main">
+              <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+              <div class="space-y-0.5 leading-relaxed">
+                <p class="font-bold text-amber-400">Cadastro de Pessoa Jurídica em desenvolvimento</p>
+                <p class="text-muted">Os campos abaixo estão bloqueados apenas para visualização prévia. Selecione Pessoa Física para criar sua conta.</p>
+              </div>
+            </div>
+          }
+
           <!-- Nome -->
           <div>
             <label for="nome-cadastro" class="block text-xs font-bold text-main mb-1.5">
               {{ tipoPessoa === 'PF' ? 'Nome completo' : 'Razão social / Nome da instituição' }} <span class="text-rose-500">*</span>
             </label>
             <input id="nome-cadastro" name="nome" type="text" [(ngModel)]="nome" required
+              [disabled]="tipoPessoa === 'PJ'"
               [placeholder]="tipoPessoa === 'PF' ? 'Mariana Costa Souza' : 'Instituto Vida Plena'"
-              class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors">
+              class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
           </div>
 
           <!-- CPF / CNPJ -->
@@ -121,7 +134,6 @@
             <div>
               <label for="cpf-cadastro" class="block text-xs font-bold text-main mb-1.5">
                 {{ tipoPessoa === 'PF' ? 'CPF' : 'CNPJ' }} 
-
                 <span class="text-rose-500">*</span>
               </label>
 
@@ -132,8 +144,9 @@
                 [(ngModel)]="cpf" 
                 (ngModelChange)="formatarDocumento($event)" 
                 required
+                [disabled]="tipoPessoa === 'PJ'"
                 [placeholder]="tipoPessoa === 'PF' ? '123.456.789-89' : '12.345.678/0001-90'"
-                class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm font-mono transition-colors"
+                class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm font-mono transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
 
               <p class="text-[11px] text-muted mt-1"> Só números; a pontuação é automática. </p>
@@ -143,7 +156,6 @@
             <div>
               <label for="telefone-cadastro" class="block text-xs font-bold text-main mb-1.5">
                 Telefone
-
                 <span class="text-rose-500">*</span>
               </label>
 
@@ -153,12 +165,12 @@
                 [(ngModel)]="telefone" 
                 (ngModelChange)="formatarTelefone($event)"
                 required
+                [disabled]="tipoPessoa === 'PJ'"
                 placeholder="(11) 98765-4321"
-                class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors"
+                class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
 
               <p class="text-[11px] text-muted mt-1"> Com DDD. </p>
-
             </div>
           </div>
 
@@ -167,8 +179,10 @@
             <label for="email-cadastro" class="block text-xs font-bold text-main mb-1.5">
               E-mail <span class="text-rose-500">*</span>
             </label>
-            <input id="email-cadastro" name="email" type="email" [(ngModel)]="email" required email placeholder="mariana.souza@email.com"
-              class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors">
+            <input id="email-cadastro" name="email" type="email" [(ngModel)]="email" required email
+              [disabled]="tipoPessoa === 'PJ'"
+              placeholder="mariana.souza@email.com"
+              class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -193,8 +207,10 @@
               <label for="senha-cadastro" class="block text-xs font-bold text-main mb-1.5">
                 Senha <span class="text-rose-500">*</span>
               </label>
-              <input id="senha-cadastro" name="senha" type="password" [(ngModel)]="senha" required minlength="6" placeholder="••••••••"
-                class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors">
+              <input id="senha-cadastro" name="senha" type="password" [(ngModel)]="senha" required minlength="6"
+                [disabled]="tipoPessoa === 'PJ'"
+                placeholder="••••••••"
+                class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
               <p class="text-[11px] text-muted mt-1">Mínimo de 6 caracteres.</p>
             </div>
           </div>
@@ -330,12 +346,12 @@
           }
 
           <div class="pt-2">
-            <button type="submit" [disabled]="enviando() || formCadastro.invalid"
-              class="btn-primary w-full flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-all shadow-sm cursor-pointer">
+            <button type="submit" [disabled]="tipoPessoa === 'PJ' || enviando() || formCadastro.invalid"
+              class="btn-primary w-full flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
               </svg>
-              {{ enviando() ? 'Cadastrando...' : 'Criar conta' }}
+              {{ tipoPessoa === 'PJ' ? 'Cadastro PJ em desenvolvimento' : (enviando() ? 'Cadastrando...' : 'Criar conta') }}
             </button>
           </div>
         </form>

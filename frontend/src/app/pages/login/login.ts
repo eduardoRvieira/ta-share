@@ -78,13 +78,33 @@ export class Login implements OnInit {
     this.modoCadastro.update((v) => !v);
     this.erro.set(null);
     this.aviso.set(null);
+    this.tipoPessoa = 'PF';
+    this.nome = '';
+    this.cpf = '';
+    this.telefone = '';
+    this.email = '';
+    this.senha = '';
+    this.perfil = 'BENEFICIARIO';
   }
 
   aoMudarTipoPessoa(): void {
-    this.cpf = '';
+    this.erro.set(null);
     if (this.tipoPessoa === 'PJ') {
+      this.nome = 'Instituto Vida Plena';
+      this.cpf = '12.345.678/0001-90';
+      this.telefone = '(11) 98765-4321';
+      this.email = 'contato@vidaplena.org.br';
+      this.senha = '123456';
       this.perfil = 'PROFISSIONAL';
+      return;
     }
+
+    this.nome = '';
+    this.cpf = '';
+    this.telefone = '';
+    this.email = '';
+    this.senha = '';
+    this.perfil = 'BENEFICIARIO';
   }
 
   aoMudarPerfil(): void {
@@ -121,10 +141,12 @@ export class Login implements OnInit {
   }
 
   formatarDocumento(valor: string): void {
+    if (this.tipoPessoa === 'PJ') return;
     this.cpf = formatarDocumentoPorTipo(valor, this.tipoPessoa);
   }
 
   formatarTelefone(valor: string): void {
+    if (this.tipoPessoa === 'PJ') return;
     this.telefone = formatarTelefoneBr(valor);
   }
 
@@ -155,6 +177,7 @@ export class Login implements OnInit {
   }
 
   cadastrar(): void {
+    if (this.tipoPessoa === 'PJ') return;
     if (!this.nome.trim() || !this.email.trim() || !this.senha.trim() || !this.cpf.trim() || !this.telefone.trim()) return;
 
     this.erro.set(null);

@@ -26,12 +26,25 @@
       </div>
     </div>
 
+    @if (tipoPessoa === 'PJ') {
+      <div role="status" class="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-main">
+        <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+        <div class="space-y-0.5 leading-relaxed">
+          <p class="font-bold text-amber-400">Cadastro de Pessoa Jurídica em desenvolvimento</p>
+          <p class="text-muted">Os campos abaixo estão bloqueados apenas para visualização prévia.</p>
+        </div>
+      </div>
+    }
+
     <div>
       <label for="nome-usuario" class="block text-xs font-bold text-main mb-1.5">
         {{ tipoPessoa === 'PF' ? 'Nome completo' : 'Razão social' }} <span class="text-rose-500">*</span>
       </label>
       <input id="nome-usuario" name="nome" type="text" [(ngModel)]="nome" required
-        class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors">
+        [disabled]="tipoPessoa === 'PJ'"
+        class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -41,8 +54,9 @@
         </label>
         <input id="cpf-usuario" name="cpf" type="text" [(ngModel)]="cpf" (ngModelChange)="formatarDocumento($event)"
           [required]="!usuarioEmEdicao()"
+          [disabled]="tipoPessoa === 'PJ'"
           [placeholder]="tipoPessoa === 'PF' ? '000.000.000-00' : '00.000.000/0000-00'"
-          class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm font-mono transition-colors">
+          class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm font-mono transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
         <p class="text-[11px] text-muted mt-1">Digite só os números; a pontuação é automática.</p>
       </div>
 
@@ -51,8 +65,9 @@
           Telefone
         </label>
         <input id="telefone-usuario" name="telefone" type="tel" [(ngModel)]="telefone" (ngModelChange)="formatarTelefone($event)"
+          [disabled]="tipoPessoa === 'PJ'"
           placeholder="(00) 00000-0000"
-          class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors">
+          class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
         <p class="text-[11px] text-muted mt-1">Com DDD.</p>
       </div>
     </div>
@@ -62,7 +77,8 @@
         E-mail <span class="text-rose-500">*</span>
       </label>
       <input id="email-usuario" name="email" type="email" [(ngModel)]="email" required email
-        class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors">
+        [disabled]="tipoPessoa === 'PJ'"
+        class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -91,12 +107,15 @@
         </label>
         <input id="senha-usuario" name="senha" type="password" [(ngModel)]="senha"
           [required]="!usuarioEmEdicao()"
+          [disabled]="tipoPessoa === 'PJ'"
           [placeholder]="usuarioEmEdicao() ? 'Deixe em branco para manter' : ''"
-          class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors">
+          class="input-app w-full rounded-lg px-3.5 py-2.5 text-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
       </div>
     </div>
 
-    <app-form-actions [desabilitado]="!!formUsuario.invalid" (cancelar)="fechar.emit()" />
+    <app-form-actions
+      [desabilitado]="tipoPessoa === 'PJ' || !!formUsuario.invalid"
+      (cancelar)="fechar.emit()" />
   </form>
 
 </app-modal>
