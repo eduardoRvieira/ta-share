@@ -6,6 +6,7 @@ import { Footer } from './layout/footer/footer';
 import { ConfirmModal } from './shared/components/confirm-modal/confirm-modal';
 import { Modal } from './shared/components/modal/modal';
 import { AuthService } from './services/auth.service';
+import { LayoutService } from './services/layout.service';
 import { EmprestimoService } from './services/emprestimo.service';
 import { EquipamentoService } from './services/equipamento.service';
 import { RegistroLocalService } from './services/registro-local.service';
@@ -18,6 +19,7 @@ import { RegistroLocalService } from './services/registro-local.service';
 })
 export class App {
   readonly auth = inject(AuthService);
+  readonly layout = inject(LayoutService);
   private readonly emprestimoService = inject(EmprestimoService);
   private readonly equipamentoService = inject(EquipamentoService);
   private readonly registroLocal = inject(RegistroLocalService);
