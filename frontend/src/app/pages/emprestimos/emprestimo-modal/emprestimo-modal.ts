@@ -42,26 +42,35 @@ export class EmprestimoModal {
   status = 'ATIVO';
   observacoes = '';
 
+  /* Controla quem pode receber a doação do emprestimo  */
   protected readonly usuariosElegiveis = computed(() => {
+
     const idLogado = this.auth.usuario()?.id;
+
     return this.usuarios().filter(
       (u) => u.perfil !== 'PROFISSIONAL' && u.id !== idLogado
+
     );
   });
 
+  /* Controla os itens que podem ser selecionados no emprestimo  */
   protected readonly equipamentosDisponiveis = computed(() => {
     const emp = this.emprestimoEmEdicao();
     const apenasDoCriador = !this.auth.ehAdmin();
 
     return this.equipamentos().filter((eq) => {
+
       if (emp !== null && eq.id === emp.equipamentoId) return true;
       if (eq.statusItem !== 'DISPONIVEL') return false;
       if (apenasDoCriador && !this.registroLocal.ehDonoEquipamento(eq.id)) return false;
+
       return true;
     });
   });
 
   constructor() {
+
+    /* Calcula data de devolucao prevista */
     effect(() => {
       if (!this.aberto()) return;
       const emp = this.emprestimoEmEdicao();
@@ -98,8 +107,10 @@ export class EmprestimoModal {
     this.salvarFormulario.emit({
       id: emp?.id ?? null,
       payload: {
+        /* Converte para número */
         usuarioId: Number(this.usuarioId),
         equipamentoId: Number(this.equipamentoId),
+
         dataEmprestimo: this.dataEmprestimo || null,
         dataDevolucaoPrevista: this.dataDevolucaoPrevista,
         dataDevolucaoReal: emp?.dataDevolucaoReal ?? null,

@@ -19,6 +19,7 @@ export interface EquipamentoFormPayload {
   imports: [FormsModule, Modal, FormActions],
   templateUrl: './equipamento-modal.html'
 })
+
 export class EquipamentoModal {
   readonly aberto = input(false);
   readonly equipamentoEmEdicao = input<EquipamentoResponse | null>(null);
@@ -27,6 +28,7 @@ export class EquipamentoModal {
   readonly fechar = output<void>();
   readonly salvarFormulario = output<{ id: number | null; payload: EquipamentoFormPayload }>();
 
+  /* Valor padrão */
   nome = '';
   patrimonio = '';
   categoriaId: number | '' = '';
@@ -58,12 +60,14 @@ export class EquipamentoModal {
     });
   }
 
+  /* Garante preenchimento dos campos */
   aoSubmeter(): void {
     if (!this.nome.trim() || !this.patrimonio.trim() || !this.categoriaId || !this.estadoConservacao.trim()) {
       return;
     }
 
     this.salvarFormulario.emit({
+
       id: this.equipamentoEmEdicao()?.id ?? null,
       payload: {
         nome: this.nome.trim(),

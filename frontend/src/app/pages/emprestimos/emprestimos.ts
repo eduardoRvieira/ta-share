@@ -45,6 +45,7 @@ export class Emprestimos implements OnInit {
   protected readonly formatarData = formatarDataIso;
   protected readonly isConcluido = isEmprestimoConcluido;
 
+  /* Contador - Filtro (por categoria) */
   protected readonly opcoesFiltro = computed(() => {
     const lista = this.emprestimos();
     return [
@@ -55,6 +56,7 @@ export class Emprestimos implements OnInit {
     ];
   });
 
+  /* Consulta rápida (id) */
   protected readonly mapaEquipamentos = computed(() =>
     Object.fromEntries(this.equipamentos().map((eq) => [eq.id, eq])) as Record<number, EquipamentoResponse>
   );
@@ -63,6 +65,7 @@ export class Emprestimos implements OnInit {
     Object.fromEntries(this.usuarios().map((u) => [u.id, u])) as Record<number, UsuarioResponse>
   );
 
+  /* Contador - Filtro (por categoria) */
   protected readonly emprestimosFiltrados = computed(() => {
     const situacao = this.filtroSituacao();
     const termo = this.filtroBusca();
@@ -74,6 +77,7 @@ export class Emprestimos implements OnInit {
 
       const patrimonio = this.mapaEquipamentos()[emp.equipamentoId]?.patrimonio;
       const emailUsuario = this.mapaUsuarios()[emp.usuarioId]?.email;
+
       const bateBusca = correspondeBusca(termo, emp.equipamentoNome, emp.usuarioNome, patrimonio, emailUsuario);
 
       return bateSituacao && bateBusca;
@@ -85,6 +89,7 @@ export class Emprestimos implements OnInit {
     this.carregarEmprestimos();
   }
 
+  /* Controle do Dono do Empréstimo */
   podeGerenciar(emprestimo: EmprestimoResponse): boolean {
     return this.registroLocal.podeGerenciarEmprestimo(emprestimo.id);
   }
@@ -123,8 +128,10 @@ export class Emprestimos implements OnInit {
     this.modalAberto.set(true);
   }
 
+  /* Somente o Criador */
   iniciarEdicao(emprestimo: EmprestimoResponse): void {
     if (!this.podeGerenciar(emprestimo)) return;
+
     this.emprestimoEmEdicao.set(emprestimo);
     this.erro.set(null);
     this.modalAberto.set(true);
@@ -135,7 +142,9 @@ export class Emprestimos implements OnInit {
     this.modalAberto.set(false);
   }
 
+  /* Somente o Criador */
   salvar({ id, payload }: { id: number | null; payload: EmprestimoFormPayload }): void {
+
     if (id !== null && !this.registroLocal.podeGerenciarEmprestimo(id)) {
       this.erro.set('Você só pode editar empréstimos registrados por você.');
       return;
@@ -155,6 +164,7 @@ export class Emprestimos implements OnInit {
             this.mapaEquipamentos()[payload.equipamentoId]?.nome ||
             'Equipamento de Tecnologia Assistiva';
 
+          /* (pop-up de aceitacao) */
           this.registroLocal.registrarConfirmacaoPendente({
             emprestimoId: resposta.id,
             equipamentoId: payload.equipamentoId,
@@ -174,10 +184,12 @@ export class Emprestimos implements OnInit {
     });
   }
 
+  /* Somente o Criador */
   devolver(emprestimo: EmprestimoResponse): void {
     if (!this.podeGerenciar(emprestimo)) return;
 
     this.erro.set(null);
+    /* Gera a Data atual */
     const hoje = new Date().toISOString().split('T')[0];
 
     this.emprestimoService.atualizar(emprestimo.id, {
@@ -188,6 +200,7 @@ export class Emprestimos implements OnInit {
       dataDevolucaoReal: emprestimo.dataDevolucaoReal || hoje,
       status: 'DEVOLVIDO',
       observacoes: emprestimo.observacoes
+
     }).subscribe({
       next: () => {
         this.registroLocal.removerPendencia(emprestimo.id);
@@ -203,8 +216,10 @@ export class Emprestimos implements OnInit {
     });
   }
 
+  /* Exclusão - Somente o Criador */
   solicitarExclusao(emprestimo: EmprestimoResponse): void {
     if (!this.podeGerenciar(emprestimo)) return;
+
     this.erro.set(null);
     this.emprestimoParaExcluir.set(emprestimo);
   }

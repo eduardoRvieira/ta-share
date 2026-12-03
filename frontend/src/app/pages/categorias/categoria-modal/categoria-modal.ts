@@ -14,6 +14,7 @@ export interface CategoriaFormPayload {
   imports: [FormsModule, Modal, FormActions],
   templateUrl: './categoria-modal.html'
 })
+
 export class CategoriaModal {
   readonly aberto = input(false);
   readonly categoriaEmEdicao = input<CategoriaResponse | null>(null);
@@ -24,8 +25,10 @@ export class CategoriaModal {
   nome = '';
   descricao = '';
 
+  /* Modal (edição ou criação) */
   constructor() {
     effect(() => {
+      
       if (!this.aberto()) return;
       const cat = this.categoriaEmEdicao();
 
@@ -40,15 +43,18 @@ export class CategoriaModal {
     });
   }
 
+   /* Valida */
   aoSubmeter(): void {
     if (!this.nome.trim()) return;
 
     this.salvarFormulario.emit({
+
       id: this.categoriaEmEdicao()?.id ?? null,
       payload: {
         nome: this.nome.trim(),
         descricao: this.descricao.trim() || null
       }
+      
     });
   }
 }

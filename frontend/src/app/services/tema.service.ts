@@ -3,11 +3,16 @@ import { Injectable, signal, effect } from '@angular/core';
 @Injectable({
   providedIn: 'root'
 })
+
 export class TemaService {
+
+  /* Valor padrão */
   readonly temaEscuro = signal<boolean>(true);
   readonly altoContraste = signal<boolean>(false);
 
   constructor() {
+    
+    /* PreferÊncia do usuário */
     const salvoEscuro = localStorage.getItem('ta_share_escuro');
     const salvoContraste = localStorage.getItem('ta_share_contraste');
 
@@ -28,12 +33,16 @@ export class TemaService {
         'tema-claro-contraste'
       );
 
+      /* Aplica as classes correspondentes (style.css) */
       if (escuro && contraste) {
         document.body.classList.add('tema-escuro-contraste');
+
       } else if (!escuro && contraste) {
         document.body.classList.add('tema-claro-contraste');
+
       } else if (!escuro) {
         document.body.classList.add('tema-claro');
+
       } else {
         document.body.classList.add('tema-escuro');
       }

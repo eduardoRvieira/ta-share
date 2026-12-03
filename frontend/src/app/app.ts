@@ -6,7 +6,6 @@ import { Footer } from './layout/footer/footer';
 import { ConfirmModal } from './shared/components/confirm-modal/confirm-modal';
 import { Modal } from './shared/components/modal/modal';
 import { AuthService } from './services/auth.service';
-import { LayoutService } from './services/layout.service';
 import { EmprestimoService } from './services/emprestimo.service';
 import { EquipamentoService } from './services/equipamento.service';
 import { RegistroLocalService } from './services/registro-local.service';
@@ -17,13 +16,15 @@ import { RegistroLocalService } from './services/registro-local.service';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
+
 export class App {
+
   readonly auth = inject(AuthService);
-  readonly layout = inject(LayoutService);
   private readonly emprestimoService = inject(EmprestimoService);
   private readonly equipamentoService = inject(EquipamentoService);
   private readonly registroLocal = inject(RegistroLocalService);
 
+  /* Pop-up - Confirmação empréstimo */
   readonly pendenciaEmprestimo = computed(() => {
     if (!this.auth.estaLogado()) return null;
     return this.registroLocal.obterPendenciaParaUsuarioAtual();
@@ -48,7 +49,10 @@ export class App {
     });
   }
 
+  /* Atualização de Status (emprestimo) */
+
   private liberarEquipamento(equipamentoId: number): void {
+
     if (!equipamentoId) {
       this.recarregarSeNecessario();
       return;
@@ -57,6 +61,7 @@ export class App {
     this.equipamentoService.listar().subscribe({
       next: (lista) => {
         const eq = lista.find((item) => item.id === equipamentoId);
+
         if (!eq || eq.statusItem === 'DISPONIVEL') {
           this.recarregarSeNecessario();
           return;
@@ -69,7 +74,9 @@ export class App {
           estadoConservacao: eq.estadoConservacao,
           statusItem: 'DISPONIVEL',
           descricao: eq.descricao
+
         }).subscribe({
+
           next: () => this.recarregarSeNecessario(),
           error: () => this.recarregarSeNecessario()
         });
@@ -79,8 +86,11 @@ export class App {
   }
 
   private recarregarSeNecessario(): void {
+
     if (typeof window === 'undefined') return;
+
     const rota = window.location.pathname;
+    
     if (rota.includes('/emprestimos') || rota.includes('/equipamentos')) {
       window.location.reload();
     }

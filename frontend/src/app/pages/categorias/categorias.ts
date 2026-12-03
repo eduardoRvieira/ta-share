@@ -15,6 +15,7 @@ import { extrairMensagemErro } from '../../shared/utils/http-erro';
   templateUrl: './categorias.html'
 })
 export class Categorias implements OnInit {
+
   private readonly categoriaService = inject(CategoriaService);
   private readonly equipamentoService = inject(EquipamentoService);
   protected readonly auth = inject(AuthService);
@@ -28,14 +29,18 @@ export class Categorias implements OnInit {
   protected readonly categoriaEmEdicao = signal<CategoriaResponse | null>(null);
   protected readonly categoriaParaExcluir = signal<CategoriaResponse | null>(null);
 
+  /* Percorre a lista e soma a quantidade de itens */
   protected readonly contagemPorCategoria = computed(() => {
+
     const mapa: Record<number, number> = {};
     for (const eq of this.equipamentos()) {
       mapa[eq.categoriaId] = (mapa[eq.categoriaId] || 0) + 1;
     }
+
     return mapa;
   });
 
+  /* Carregamento Inicial */
   ngOnInit(): void {
     this.carregarCategorias();
     this.carregarEquipamentos();
@@ -64,8 +69,11 @@ export class Categorias implements OnInit {
     });
   }
 
+  /* ADMIN */
+
   abrirNova(): void {
     if (!this.auth.ehAdmin()) return;
+
     this.categoriaEmEdicao.set(null);
     this.erro.set(null);
     this.modalAberto.set(true);
@@ -73,6 +81,7 @@ export class Categorias implements OnInit {
 
   iniciarEdicao(categoria: CategoriaResponse): void {
     if (!this.auth.ehAdmin()) return;
+
     this.categoriaEmEdicao.set(categoria);
     this.erro.set(null);
     this.modalAberto.set(true);
@@ -105,6 +114,7 @@ export class Categorias implements OnInit {
 
   solicitarExclusao(categoria: CategoriaResponse): void {
     if (!this.auth.ehAdmin()) return;
+
     this.erro.set(null);
     this.categoriaParaExcluir.set(categoria);
   }
@@ -115,6 +125,7 @@ export class Categorias implements OnInit {
 
   confirmarExclusao(): void {
     if (!this.auth.ehAdmin()) return;
+    
     const alvo = this.categoriaParaExcluir();
     if (!alvo) return;
 

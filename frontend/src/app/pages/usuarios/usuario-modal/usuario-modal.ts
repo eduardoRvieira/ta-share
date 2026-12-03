@@ -19,6 +19,7 @@ export interface UsuarioFormPayload {
   imports: [FormsModule, Modal, FormActions],
   templateUrl: './usuario-modal.html'
 })
+
 export class UsuarioModal {
   readonly aberto = input(false);
   readonly usuarioEmEdicao = input<UsuarioResponse | null>(null);
@@ -38,6 +39,7 @@ export class UsuarioModal {
   constructor() {
     effect(() => {
       if (!this.aberto()) return;
+
       const usuario = this.usuarioEmEdicao();
 
       if (!usuario) {
@@ -63,38 +65,24 @@ export class UsuarioModal {
   }
 
   aoMudarTipoPessoa(): void {
-    if (this.tipoPessoa === 'PJ') {
-      this.nome = 'Instituto Vida Plena';
-      this.cpf = '12.345.678/0001-90';
-      this.telefone = '(11) 98765-4321';
-      this.email = 'contato@vidaplena.org.br';
-      this.senha = '123456';
-      this.perfil = 'PROFISSIONAL';
-      return;
-    }
-
-    this.nome = '';
     this.cpf = '';
-    this.telefone = '';
-    this.email = '';
-    this.senha = '';
-    this.perfil = 'BENEFICIARIO';
+    if (this.tipoPessoa === 'PJ') {
+      this.perfil = 'PROFISSIONAL';
+    }
   }
 
   formatarDocumento(valor: string): void {
-    if (this.tipoPessoa === 'PJ') return;
     this.cpf = formatarDocumentoPorTipo(valor, this.tipoPessoa);
   }
 
   formatarTelefone(valor: string): void {
-    if (this.tipoPessoa === 'PJ') return;
     this.telefone = formatarTelefoneBr(valor);
   }
 
+  /* Criar || Editar */
   aoSubmeter(): void {
-    if (this.tipoPessoa === 'PJ') return;
-
     const id = this.usuarioEmEdicao()?.id ?? null;
+
     if (!this.nome.trim() || !this.email.trim() || !this.perfil) return;
     if (id === null && (!this.senha.trim() || !this.cpf.trim())) return;
 

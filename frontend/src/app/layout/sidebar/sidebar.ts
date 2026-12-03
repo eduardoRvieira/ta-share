@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LayoutService } from '../../services/layout.service';
 import { AuthService } from '../../services/auth.service';
 
+/* Interfaces Locais */
 interface ItemNavegacao {
   rota: string;
   rotulo: string;
@@ -23,6 +24,7 @@ export class Sidebar {
   readonly layout = inject(LayoutService);
   readonly auth = inject(AuthService);
 
+  /* Rotas do Sidebar */
   readonly secoes: SecaoNavegacao[] = [
     {
       titulo: 'Principal',
@@ -40,7 +42,9 @@ export class Sidebar {
     }
   ];
 
+  /* Esc fecha o Sidebar */
   @HostListener('document:keydown.escape')
+  
   aoPressionarEsc(): void {
     if (this.layout.menuAberto()) {
       this.layout.fecharMenuMobile();

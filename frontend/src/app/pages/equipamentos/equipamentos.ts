@@ -40,6 +40,7 @@ export class Equipamentos implements OnInit {
   protected readonly filtroStatus = signal('');
   protected readonly filtroConservacao = signal('');
 
+  /* Filtro */
   protected readonly equipamentosFiltrados = computed(() => {
     const termo = this.filtroBusca();
     const catId = this.filtroCategoria();
@@ -47,6 +48,7 @@ export class Equipamentos implements OnInit {
     const conservacao = this.filtroConservacao();
 
     return this.equipamentos().filter((eq) => {
+
       const bateBusca = correspondeBusca(termo, eq.nome, eq.patrimonio, eq.descricao);
       const bateCategoria = !catId || String(eq.categoriaId) === catId;
       const bateStatus = !status || eq.statusItem === status;
@@ -98,8 +100,10 @@ export class Equipamentos implements OnInit {
     this.modalAberto.set(true);
   }
 
+  /* Somente o criador */
   iniciarEdicao(equipamento: EquipamentoResponse): void {
     if (!this.podeGerenciar(equipamento)) return;
+
     this.equipamentoEmEdicao.set(equipamento);
     this.erro.set(null);
     this.modalAberto.set(true);
@@ -110,7 +114,9 @@ export class Equipamentos implements OnInit {
     this.modalAberto.set(false);
   }
 
+
   salvar({ id, payload }: { id: number | null; payload: EquipamentoFormPayload }): void {
+
     if (id !== null && !this.registroLocal.podeGerenciarEquipamento(id)) {
       this.erro.set('Você só pode editar equipamentos cadastrados por você.');
       return;
@@ -121,14 +127,18 @@ export class Equipamentos implements OnInit {
       ? this.equipamentoService.atualizar(id, payload)
       : this.equipamentoService.criar(payload);
 
+    /* Registro de Autoria ao Criar */
     requisicao.subscribe({
       next: (resposta) => {
+
         if (id === null && resposta?.id) {
           this.registroLocal.registrarDonoEquipamento(resposta.id);
         }
+
         this.fecharModal();
         this.carregarEquipamentos();
       },
+
       error: (err) => {
         const fallback = id !== null ? 'Erro ao atualizar equipamento.' : 'Erro ao cadastrar equipamento.';
         this.erro.set(extrairMensagemErro(err, fallback));
@@ -136,6 +146,7 @@ export class Equipamentos implements OnInit {
     });
   }
 
+  /* Exclusão - Somente o criador */
   solicitarExclusao(equipamento: EquipamentoResponse): void {
     if (!this.podeGerenciar(equipamento)) return;
     this.erro.set(null);

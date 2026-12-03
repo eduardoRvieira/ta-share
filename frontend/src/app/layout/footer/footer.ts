@@ -5,6 +5,8 @@ import { LayoutService } from '../../services/layout.service';
   selector: 'app-footer',
   templateUrl: './footer.html'
 })
+
 export class Footer {
+  
   readonly layout = inject(LayoutService);
 }

@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 
+/* Cabeçalho das Sessões + Botão */
 @Component({
   selector: 'app-page-header',
   templateUrl: './page-header.html'

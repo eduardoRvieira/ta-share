@@ -4,6 +4,8 @@ import { Component, ElementRef, HostListener, inject, input, output, signal } fr
   selector: 'app-action-menu',
   templateUrl: './action-menu.html'
 })
+
+/* Menu dos Tres Pontinhos (:) */
 export class ActionMenu {
   private readonly elementRef = inject(ElementRef);
 
@@ -31,6 +33,7 @@ export class ActionMenu {
     this.excluir.emit();
   }
 
+  /* Fecha o menu quando clica fora */
   @HostListener('document:click', ['$event'])
   aoClicarFora(event: MouseEvent): void {
     if (this.aberto() && !this.elementRef.nativeElement.contains(event.target)) {

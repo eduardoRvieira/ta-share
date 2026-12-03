@@ -1,4 +1,5 @@
 export interface EquipamentoRequest {
+
   nome: string;
   patrimonio: string;
   categoriaId: number;
@@ -8,6 +9,7 @@ export interface EquipamentoRequest {
 }
 
 export interface EquipamentoResponse {
+  
   id: number;
   nome: string;
   patrimonio: string;

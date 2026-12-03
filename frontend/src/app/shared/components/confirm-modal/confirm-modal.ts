@@ -6,6 +6,8 @@ import { Modal } from '../modal/modal';
   imports: [Modal],
   templateUrl: './confirm-modal.html'
 })
+
+/* Pop-Up de COnfirmação (excluir) */
 export class ConfirmModal {
   readonly aberto = input(false);
   readonly tituloId = input('titulo-confirmacao');

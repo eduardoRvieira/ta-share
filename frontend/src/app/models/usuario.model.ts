@@ -1,4 +1,5 @@
 export interface UsuarioRequest {
+
   nome: string;
   email: string;
   senha: string;
@@ -8,6 +9,7 @@ export interface UsuarioRequest {
 }
 
 export interface UsuarioResponse {
+  
   id: number;
   nome: string;
   email: string;

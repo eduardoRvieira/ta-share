@@ -1,8 +1,11 @@
-export function extrairMensagemErro(
+
+/* Tradutor de erros de cadastro/edicao */
+export function extrairMensagemErro (
   err: any,
   fallback: string,
   tipoPessoa: 'PF' | 'PJ' = 'PF'
 ): string {
+  
   const msgBruta = String(err?.error?.message || err?.message || '').toLowerCase();
 
   if (msgBruta.includes('usuarios.cpf') || (msgBruta.includes('duplicate') && msgBruta.includes('cpf'))) {

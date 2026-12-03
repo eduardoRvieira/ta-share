@@ -20,24 +20,31 @@ const CHAVE_DONOS_EMPRESTIMOS = 'ta_share_donos_emprestimos';
 const CHAVE_CONFIRMACOES_PENDENTES = 'ta_share_confirmacoes_emprestimo';
 
 @Injectable({ providedIn: 'root' })
+
+/* Local Storage - navegador */
+
 export class RegistroLocalService {
   private readonly auth = inject(AuthService);
 
   private readonly donosEquipamentos = signal<Record<number, AutorRegistro>>(
     this.lerMapa(CHAVE_DONOS_EQUIPAMENTOS)
   );
+
   private readonly donosEmprestimos = signal<Record<number, AutorRegistro>>(
     this.lerMapa(CHAVE_DONOS_EMPRESTIMOS)
   );
+
   readonly confirmacoesPendentes = signal<ConfirmacaoEmprestimoPendente[]>(
     this.lerLista(CHAVE_CONFIRMACOES_PENDENTES)
   );
 
   private lerMapa(chave: string): Record<number, AutorRegistro> {
     if (typeof localStorage === 'undefined') return {};
+
     try {
       const bruto = localStorage.getItem(chave);
       return bruto ? (JSON.parse(bruto) as Record<number, AutorRegistro>) : {};
+      
     } catch {
       return {};
     }
@@ -45,14 +52,17 @@ export class RegistroLocalService {
 
   private salvarMapa(chave: string, mapa: Record<number, AutorRegistro>): void {
     if (typeof localStorage === 'undefined') return;
+
     localStorage.setItem(chave, JSON.stringify(mapa));
   }
 
   private lerLista(chave: string): ConfirmacaoEmprestimoPendente[] {
     if (typeof localStorage === 'undefined') return [];
+
     try {
       const bruto = localStorage.getItem(chave);
       return bruto ? (JSON.parse(bruto) as ConfirmacaoEmprestimoPendente[]) : [];
+
     } catch {
       return [];
     }
@@ -60,10 +70,11 @@ export class RegistroLocalService {
 
   private salvarLista(chave: string, lista: ConfirmacaoEmprestimoPendente[]): void {
     if (typeof localStorage === 'undefined') return;
+
     localStorage.setItem(chave, JSON.stringify(lista));
   }
 
-  // --- EQUIPAMENTOS ---
+  /* EQUIPAMENTOS */
 
   registrarDonoEquipamento(equipamentoId: number): void {
     const sessao = this.auth.usuario();
@@ -88,15 +99,17 @@ export class RegistroLocalService {
   ehDonoEquipamento(equipamentoId: number): boolean {
     const sessao = this.auth.usuario();
     if (!sessao) return false;
+
     const dono = this.donosEquipamentos()[equipamentoId];
     return dono !== undefined && dono.usuarioId === sessao.id;
   }
 
+  /* Admin */
   podeGerenciarEquipamento(equipamentoId: number): boolean {
     return this.auth.ehAdmin() || this.ehDonoEquipamento(equipamentoId);
   }
 
-  // --- EMPRÉSTIMOS ---
+  /* EMPRESTIMOS */
 
   registrarDonoEmprestimo(emprestimoId: number): void {
     const sessao = this.auth.usuario();
@@ -106,6 +119,7 @@ export class RegistroLocalService {
       ...this.donosEmprestimos(),
       [emprestimoId]: { usuarioId: sessao.id, usuarioNome: sessao.nome }
     };
+
     this.donosEmprestimos.set(atualizado);
     this.salvarMapa(CHAVE_DONOS_EMPRESTIMOS, atualizado);
   }
@@ -117,15 +131,17 @@ export class RegistroLocalService {
   ehDonoEmprestimo(emprestimoId: number): boolean {
     const sessao = this.auth.usuario();
     if (!sessao) return false;
+
     const dono = this.donosEmprestimos()[emprestimoId];
     return dono !== undefined && dono.usuarioId === sessao.id;
   }
 
+  /* Admin */
   podeGerenciarEmprestimo(emprestimoId: number): boolean {
-    return this.auth.ehAdmin() || this.ehDonoEmprestimo(emprestimoId);
+    return this.auth.ehAdmin() || this.ehDonoEmprestimo(emprestimoId); 
   }
 
-  // --- POP-UP DE ACEITE DO RECEBEDOR ---
+  /* POP UP DE ACEITE DO RECEBEDOR */
 
   registrarConfirmacaoPendente(dados: Omit<ConfirmacaoEmprestimoPendente, 'ofertanteId' | 'ofertanteNome'>): void {
     const sessao = this.auth.usuario();
@@ -140,6 +156,7 @@ export class RegistroLocalService {
     const semDuplicada = this.confirmacoesPendentes().filter(
       (item) => item.emprestimoId !== dados.emprestimoId
     );
+
     const atualizada = [...semDuplicada, nova];
     this.confirmacoesPendentes.set(atualizada);
     this.salvarLista(CHAVE_CONFIRMACOES_PENDENTES, atualizada);
@@ -148,6 +165,7 @@ export class RegistroLocalService {
   obterPendenciaParaUsuarioAtual(): ConfirmacaoEmprestimoPendente | null {
     const sessao = this.auth.usuario();
     if (!sessao) return null;
+
     return this.confirmacoesPendentes().find((item) => item.recebedorId === sessao.id) ?? null;
   }
 
@@ -155,6 +173,7 @@ export class RegistroLocalService {
     const atualizada = this.confirmacoesPendentes().filter(
       (item) => item.emprestimoId !== emprestimoId
     );
+
     this.confirmacoesPendentes.set(atualizada);
     this.salvarLista(CHAVE_CONFIRMACOES_PENDENTES, atualizada);
   }

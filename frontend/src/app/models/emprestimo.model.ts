@@ -1,4 +1,5 @@
 export interface EmprestimoRequest {
+
   usuarioId: number;
   equipamentoId: number;
   dataEmprestimo?: string | null;
@@ -9,6 +10,7 @@ export interface EmprestimoRequest {
 }
 
 export interface EmprestimoResponse {
+  
   id: number;
   usuarioId: number;
   usuarioNome: string;

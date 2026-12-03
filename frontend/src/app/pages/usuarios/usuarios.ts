@@ -56,6 +56,7 @@ export class Usuarios implements OnInit {
     const tipo = this.filtroTipoPessoa();
     const apenasDigitosBusca = termo.replace(/\D/g, '');
 
+    /* Filtro de PF ou PJ */
     return this.usuarios().filter((u) => {
       const docBruto = (u as any).cpf ? String((u as any).cpf).replace(/\D/g, '') : '';
       const ehPj = docBruto.length > 11;
@@ -75,10 +76,12 @@ export class Usuarios implements OnInit {
     this.carregarUsuarios();
   }
 
+  /* CRIADOR */
   ehProprioUsuario(usuario: UsuarioResponse): boolean {
     return this.auth.ehProprioUsuario(usuario.id, usuario.email);
   }
 
+  /* ADMINISTRADOR */
   podeGerenciar(usuario: UsuarioResponse): boolean {
     return this.auth.ehAdmin() || this.ehProprioUsuario(usuario);
   }
@@ -99,15 +102,19 @@ export class Usuarios implements OnInit {
     });
   }
 
+  /* Somente Admin */
   abrirNovo(): void {
     if (!this.auth.ehAdmin()) return;
+
     this.usuarioEmEdicao.set(null);
     this.erro.set(null);
     this.modalAberto.set(true);
   }
 
+  /* Somente Criador */
   iniciarEdicao(usuario: UsuarioResponse): void {
     if (!this.podeGerenciar(usuario)) return;
+
     this.usuarioEmEdicao.set(usuario);
     this.erro.set(null);
     this.modalAberto.set(true);
@@ -118,8 +125,10 @@ export class Usuarios implements OnInit {
     this.modalAberto.set(false);
   }
 
+  /* Somente Admin */
   salvar({ id, payload }: { id: number | null; payload: UsuarioFormPayload }): void {
     if (id === null && !this.auth.ehAdmin()) {
+
       this.erro.set('Apenas administradores podem cadastrar novos usuários.');
       return;
     }
@@ -142,21 +151,27 @@ export class Usuarios implements OnInit {
     });
   }
 
+  /* Somente Criador */
   solicitarExclusao(usuario: UsuarioResponse): void {
     if (!this.podeGerenciar(usuario)) {
+
       this.erro.set('Você não tem permissão para excluir outros usuários.');
       return;
     }
 
     this.erro.set(null);
 
+    /* Verifica Vinculação com Equipamentos ou Empréstimos */
     forkJoin({
       equipamentos: this.equipamentoService.listar(),
       emprestimos: this.emprestimoService.listar()
+
     }).subscribe({
+
       next: ({ equipamentos, emprestimos }) => {
         const propriaConta = this.ehProprioUsuario(usuario);
 
+        /* Equipamentos */
         const possuiEquipamentos = equipamentos.some(
           (eq) => this.registroLocal.obterDonoEquipamento(eq.id)?.usuarioId === usuario.id
         );
@@ -170,6 +185,7 @@ export class Usuarios implements OnInit {
           return;
         }
 
+        /* Emprestimos */
         const possuiEmprestimosAbertos = emprestimos.some((emp) => {
           if (isEmprestimoConcluido(emp.status)) return false;
           const ehRecebedor = emp.usuarioId === usuario.id;
@@ -194,10 +210,12 @@ export class Usuarios implements OnInit {
     });
   }
 
+
   cancelarExclusao(): void {
     this.usuarioParaExcluir.set(null);
   }
 
+  /* Exclusão */
   confirmarExclusao(): void {
     const alvo = this.usuarioParaExcluir();
     if (!alvo) return;
@@ -206,15 +224,19 @@ export class Usuarios implements OnInit {
     this.usuarioParaExcluir.set(null);
     this.erro.set(null);
 
+    /* Auto exclusão - Roteamento */
     this.usuarioService.deletar(alvo.id).subscribe({
       next: () => {
+
         if (propriaConta) {
           this.auth.sair();
           return;
         }
+
         if (this.usuarioEmEdicao()?.id === alvo.id) {
           this.fecharModal();
         }
+        
         this.carregarUsuarios();
       },
       error: (err) => {

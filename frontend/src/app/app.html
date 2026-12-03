@@ -1,12 +1,16 @@
 <div class="min-h-screen bg-app text-main flex flex-col font-sans transition-colors duration-150 overflow-x-clip">
+  
   <app-sidebar />
 
   <div class="flex-1 flex flex-col min-w-0 transition-all duration-150"
     [class.md:pl-60]="layout.exibirAreaLogada() && layout.menuAberto()">
+
     <app-header />
 
     <main class="flex-1 min-w-0 flex flex-col">
+
       <router-outlet />
+
     </main>
 
     <app-footer />
@@ -14,6 +18,7 @@
 </div>
 
 <app-confirm-modal
+
   [aberto]="auth.modalSairAberto()"
   tituloId="titulo-confirmar-saida"
   titulo="Sair da conta"
@@ -24,6 +29,7 @@
   (cancelar)="auth.cancelarSaida()" />
 
 @if (pendenciaEmprestimo(); as pendencia) {
+
   <app-modal
     [aberto]="true"
     tituloId="titulo-confirmacao-aluguel"
@@ -33,16 +39,21 @@
     (fechar)="confirmarAluguelPendente()">
 
     <div class="space-y-5">
+
       <p class="text-sm text-main leading-relaxed">
+
         Você quer alugar um <strong class="font-bold">{{ pendencia.equipamentoNome }}</strong> de
         <strong class="font-bold">{{ pendencia.ofertanteNome }}</strong>?
+
       </p>
 
       <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5">
+
         <button type="button" (click)="recusarAluguelPendente()"
           class="w-full sm:w-auto px-4 py-2 rounded-lg border border-rose-500/40 bg-rose-500/10 text-xs font-bold text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer">
           Não reconheço (Recusar)
         </button>
+
         <button type="button" (click)="confirmarAluguelPendente()"
           class="btn-primary w-full sm:w-auto px-4 py-2 rounded-lg text-xs font-bold shadow-sm transition-colors cursor-pointer">
           Sim, confirmar empréstimo

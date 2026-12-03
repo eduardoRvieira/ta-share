@@ -1,7 +1,10 @@
 import { Component, input, output } from '@angular/core';
 
+/* Padronização dos Botões de Salvar e Cancelar */
 @Component({
   selector: 'app-form-actions',
+
+  /* HTML */
   template: `
     <div class="flex flex-col sm:flex-row-reverse items-stretch sm:items-center justify-start gap-2.5 pt-2">
       <button type="submit" [disabled]="desabilitado()"
@@ -15,6 +18,7 @@ import { Component, input, output } from '@angular/core';
     </div>
   `
 })
+
 export class FormActions {
   readonly desabilitado = input(false);
   readonly textoSalvar = input('Salvar');

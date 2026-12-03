@@ -14,12 +14,15 @@ const ROTULOS_PERFIL: Record<string, string> = {
   selector: 'app-header',
   templateUrl: './header.html'
 })
+
 export class Header {
   readonly layout = inject(LayoutService);
   readonly tema = inject(TemaService);
   readonly auth = inject(AuthService);
 
   readonly iniciaisUsuario = computed(() => obterIniciais(this.auth.usuario()?.nome ?? ''));
+
+  /* rotulos */
   readonly perfilFormatado = computed(() => {
     const perfil = this.auth.usuario()?.perfil ?? '';
     return ROTULOS_PERFIL[perfil] ?? perfil;
