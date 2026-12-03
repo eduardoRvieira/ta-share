@@ -9,24 +9,23 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-@EnableWebSecurity
+@EnableWebSecurity // Ativa as configurações de segurança web do Spring Security
 public class SecurityConfig {
 
-    @Bean
+    @Bean // Disponibiliza o algoritmo BCrypt para criptografar senhas antes de salvar no banco
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean
+    @Bean // Configura o filtro de segurança das requisições HTTP da API
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable()) // Desativa CSRF para testes fáceis no Postman
+                .csrf(csrf -> csrf.disable()) // Desabilita proteção CSRF (padrão para APIs REST)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/usuarios/**").permitAll() // Libera temporariamente para testes de cadastro
-                        .requestMatchers("/api/categorias/**", "/api/equipamentos/**").permitAll() // Se quiser liberar consultas livres
-                        .anyRequest().permitAll() // Qualquer outra rota exige autenticação
+                        .requestMatchers("/api/usuarios/**").permitAll() // Libera rotas de usuários
+                        .requestMatchers("/api/categorias/**", "/api/equipamentos/**").permitAll() // Libera consultas de categorias e equipamentos
+                        .anyRequest().permitAll() // Libera as demais rotas durante o desenvolvimento/integração
                 );
-                //.httpBasic(httpBasic -> {}); // Habilita autenticação básica (usuário e senha no header) para testar no Postman
 
         return http.build();
     }

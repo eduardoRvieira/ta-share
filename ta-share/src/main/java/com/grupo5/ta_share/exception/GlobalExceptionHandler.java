@@ -17,17 +17,21 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+// Intercepta globalmente as exceções lançadas por qualquer Controller da API
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+  // Injeta o gerenciador de mensagens traduzidas (MessageConfig)
   @Autowired
   private MessageSource messageSource;
 
+  // Busca o texto da chave no arquivo messages.properties conforme o idioma atual
   private String msg(String key, Object... args) {
     Locale locale = LocaleContextHolder.getLocale();
     return messageSource.getMessage(key, args, locale);
   }
 
+  // Trata erros lançados manualmente com status HTTP (ex: 401 no login)
   @ExceptionHandler(ResponseStatusException.class)
   public ResponseEntity<Map<String, Object>> handleResponseStatus(ResponseStatusException ex) {
     HttpStatusCode status = ex.getStatusCode();
@@ -40,10 +44,12 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(status).body(body);
   }
 
+  // Trata erros de validação dos DTOs anotados com @Valid
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
     Map<String, String> campos = new HashMap<>();
     for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
+      // Mapeia o nome de cada campo inválido à sua respectiva mensagem de erro
       campos.put(fieldError.getField(), fieldError.getDefaultMessage());
     }
 
@@ -56,6 +62,7 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
   }
 
+  // Captura qualquer outro erro inesperado e devolve resposta padronizada com HTTP 500
   @ExceptionHandler(Exception.class)
   public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
     Map<String, Object> body = new HashMap<>();

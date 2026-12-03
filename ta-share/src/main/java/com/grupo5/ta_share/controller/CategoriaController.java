@@ -11,42 +11,48 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController
-@RequestMapping("/api/categorias")
+@RestController // Define a classe como controlador REST que retorna respostas em JSON
+@RequestMapping("/api/categorias") // Define o prefixo de URL para todos os endpoints de categorias
+
 public class CategoriaController {
 
-    @Autowired
+    @Autowired // Injeta o serviço responsável pelas regras de negócio de categorias
     private CategoriaService categoriaService;
 
-    @GetMapping
+    @GetMapping // Lista todas as categorias cadastradas
     public List<CategoriaResponseDTO> listar() {
         return categoriaService.listarTodas();
     }
 
-    @PostMapping
+    @PostMapping // Valida o JSON recebido (@Valid) e cria uma nova categoria
     public ResponseEntity<CategoriaResponseDTO> criar(@RequestBody @Valid CategoriaRequestDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.criar(dto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.criar(dto)); // Retorna 201 Created
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id}") // Busca uma categoria específica pelo ID da URL
     public ResponseEntity<CategoriaResponseDTO> buscarPorId(@PathVariable Integer id) {
+
         return categoriaService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .map(ResponseEntity::ok) // Retorna 200 OK se a categoria existir
+                .orElse(ResponseEntity.notFound().build()); // Retorna 404 Not Found se não existir
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id}") // Remove uma categoria pelo ID
     public ResponseEntity<Void> deletar(@PathVariable Integer id) {
+        
         if (categoriaService.deletar(id)) {
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.noContent().build(); // Retorna 204 No Content ao excluir com sucesso
         }
-        return ResponseEntity.notFound().build();
+
+        return ResponseEntity.notFound().build(); // Retorna 404 Not Found se o ID não for encontrado
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{id}") // Atualiza os dados de uma categoria existente
     public ResponseEntity<CategoriaResponseDTO> atualizar(@PathVariable Integer id, @RequestBody @Valid CategoriaRequestDTO dto) {
+        
         return categoriaService.atualizar(id, dto)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+
+                .map(ResponseEntity::ok) // Retorna 200 OK com a categoria atualizada
+                .orElse(ResponseEntity.notFound().build()); // Retorna 404 Not Found se o ID não existir
     }
-}
+}   

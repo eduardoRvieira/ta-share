@@ -36,6 +36,7 @@ public class EquipamentoService {
     }
 
     public EquipamentoResponseDTO criar(EquipamentoRequestDTO dto) {
+        // Busca a entidade Categoria pelo ID recebido ou lança 404 se a categoria não existir
         Categoria categoria = categoriaRepository.findById(dto.categoriaId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoria não encontrada!"));
 
@@ -46,6 +47,7 @@ public class EquipamentoService {
         equipamento.setEstadoConservacao(dto.estadoConservacao());
         equipamento.setStatusItem(dto.statusItem());
         equipamento.setDescricao(dto.descricao());
+        // Preenche no servidor a data/hora exata de criação do registro
         equipamento.setCriadoEm(LocalDateTime.now());
 
         return toResponseDTO(equipamentoRepository.save(equipamento));
@@ -53,6 +55,7 @@ public class EquipamentoService {
 
     public Optional<EquipamentoResponseDTO> atualizar(Integer id, EquipamentoRequestDTO dto) {
         return equipamentoRepository.findById(id).map(existente -> {
+            // Valida se a nova categoria informada existe antes de atualizar o relacionamento
             Categoria categoria = categoriaRepository.findById(dto.categoriaId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoria não encontrada!"));
 
@@ -75,6 +78,7 @@ public class EquipamentoService {
         return true;
     }
 
+    // Converte a entidade Equipamento incluindo o ID e o nome da Categoria vinculada
     public EquipamentoResponseDTO toResponseDTO(Equipamento equipamento) {
         return new EquipamentoResponseDTO(
                 equipamento.getId(),

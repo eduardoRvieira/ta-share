@@ -5,22 +5,23 @@ import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 
+// DTO que recebe os dados enviados pelo Angular ao criar ou atualizar um empréstimo
 public record EmprestimoRequestDTO(
-        @NotNull(message = "O usuario é obrigatório")
+        @NotNull(message = "O usuario é obrigatório") // Garante que o ID do usuário não venha nulo
         Integer usuarioId,
 
-        @NotNull(message = "O equipamento é obrigatório")
+        @NotNull(message = "O equipamento é obrigatório") // Garante que o ID do equipamento não venha nulo
         Integer equipamentoId,
 
-        LocalDate dataEmprestimo,
+        LocalDate dataEmprestimo, // Opcional: se vier nulo, o Service assume a data atual
 
-        @NotNull(message = "Data obrigatória")
+        @NotNull(message = "Data obrigatória") // Exige a data prevista para devolução
         LocalDate dataDevolucaoPrevista,
 
-        LocalDate dataDevolucaoReal,
+        LocalDate dataDevolucaoReal, // Preenchida apenas quando o equipamento é devolvido
 
-        @NotBlank(message = "O status é obrigatório")
+        @NotBlank(message = "O status é obrigatório") // Exige status válido (ex: ATIVO, DEVOLVIDO)
         String status,
 
-        String observacoes
+        String observacoes // Campo opcional para anotações extras
 ) {}

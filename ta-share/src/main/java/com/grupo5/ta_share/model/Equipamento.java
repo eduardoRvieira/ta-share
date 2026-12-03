@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
 
+// Mapeia esta entidade para a tabela "equipamentos"
 @Entity
 @Table(name = "equipamentos")
 public class Equipamento {
@@ -18,10 +19,12 @@ public class Equipamento {
     @Column(nullable = false, length = 150)
     private String nome;
 
+    // unique = true impede cadastrar dois equipamentos com o mesmo código de patrimônio no banco
     @NotBlank(message = "O patrimônio é obrigatório")
     @Column(nullable = false, unique = true, length = 50)
     private String patrimonio;
 
+    // Relacionamento N:1 que vincula o equipamento a uma Categoria através da FK categoria_id
     @NotNull(message = "A categoria é obrigatório")
     @ManyToOne
     @JoinColumn(name = "categoria_id", nullable = false)
@@ -38,6 +41,7 @@ public class Equipamento {
     @Column(columnDefinition = "TEXT")
     private String descricao;
 
+    // Armazena data e hora em que o equipamento foi registrado
     @Column(name = "criado_em")
     private LocalDateTime criadoEm;
 

@@ -20,6 +20,7 @@ public class UsuarioService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    // Injeta o BCryptPasswordEncoder definido no SecurityConfig
     @Autowired
     private PasswordEncoder passwordEncoder;
 
@@ -38,6 +39,7 @@ public class UsuarioService {
         Usuario usuario = new Usuario();
         usuario.setNome(dto.nome());
         usuario.setEmail(dto.email());
+        // Criptografa a senha com BCrypt antes de salvar no banco (nunca salva texto puro)
         usuario.setSenha(passwordEncoder.encode(dto.senha()));
         usuario.setCpf(dto.cpf());
         usuario.setTelefone(dto.telefone());
@@ -51,6 +53,7 @@ public class UsuarioService {
         return usuarioRepository.findById(id).map(existente -> {
             existente.setNome(dto.nome());
             existente.setEmail(dto.email());
+            // Só recriptografa se uma nova senha foi enviada e ainda não for um hash BCrypt ($2a$)
             if (dto.senha() != null && !dto.senha().isBlank() && !dto.senha().startsWith("$2a$")) {
                 existente.setSenha(passwordEncoder.encode(dto.senha()));
             }
@@ -70,11 +73,13 @@ public class UsuarioService {
         return true;
     }
 
+    // Método auxiliar que retorna a entidade completa (usado internamente por outros Services)
     public Usuario buscarEntidadePorId(Integer id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado!"));
     }
 
+    // Converte a entidade para DTO ocultando senha e CPF na resposta da API
     public UsuarioResponseDTO toResponseDTO(Usuario usuario) {
         return new UsuarioResponseDTO(
                 usuario.getId(),

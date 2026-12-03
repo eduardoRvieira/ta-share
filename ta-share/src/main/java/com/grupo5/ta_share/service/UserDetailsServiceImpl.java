@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+// Implementa a interface padrão do Spring Security para carregar dados do usuário na autenticação
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
 

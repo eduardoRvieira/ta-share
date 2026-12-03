@@ -6,24 +6,29 @@ import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 
+// Mapeia esta classe como a tabela "emprestimos" no banco de dados
 @Entity
 @Table(name = "emprestimos")
 public class Emprestimo {
 
+    // Chave primária com geração automática (AUTO_INCREMENT)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    // Relacionamento N:1 (muitos empréstimos para um usuário) via chave estrangeira usuario_id
     @NotNull(message = "O usuario é obrigatório")
     @ManyToOne
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
+    // Relacionamento N:1 (muitos empréstimos para um equipamento) via chave estrangeira equipamento_id
     @NotNull(message = "O equipamento é obrigatório")
     @ManyToOne
     @JoinColumn(name = "equipamento_id", nullable = false)
     private Equipamento equipamento;
 
+    // Mapeia o atributo camelCase para a coluna snake_case "data_emprestimo"
     @Column(name = "data_emprestimo", nullable = false)
     private LocalDate dataEmprestimo;
 
@@ -31,6 +36,7 @@ public class Emprestimo {
     @Column(name = "data_devolucao_prevista", nullable = false)
     private LocalDate dataDevolucaoPrevista;
 
+    // Coluna opcional que permanece NULL até o equipamento ser devolvido
     @Column(name = "data_devolucao_real")
     private LocalDate dataDevolucaoReal;
 
