@@ -1,7 +1,8 @@
 package com.grupo5.ta_share.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.grupo5.ta_share.model.Usuario;
+import com.grupo5.ta_share.dto.request.UsuarioRequestDTO;
+import com.grupo5.ta_share.dto.response.UsuarioResponseDTO;
 import com.grupo5.ta_share.service.UsuarioService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,8 +23,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-
-@AutoConfigureMockMvc(addFilters = false) //Ignorar Spring Security.
+@AutoConfigureMockMvc(addFilters = false)
 @WebMvcTest(UsuarioController.class)
 class UsuarioControllerTest {
 
@@ -30,27 +31,38 @@ class UsuarioControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private UsuarioService usuarioService; // Mocka o service para isolar o controller
+    private UsuarioService usuarioService;
 
     @Autowired
-    private ObjectMapper objectMapper; // Usado para converter objetos em JSON
+    private ObjectMapper objectMapper;
 
-    private Usuario usuario;
+    private UsuarioRequestDTO requestValido;
+    private UsuarioResponseDTO responseDTO;
 
     @BeforeEach
     void setUp() {
-        usuario = new Usuario();
-        usuario.setId(1);
-        usuario.setNome("João Silva");
-        usuario.setEmail("joao@email.com");
-        usuario.setSenha("Senha123");
-        usuario.setCpf("111.444.777-35"); // Coloque um CPF formatado que passe na anotação @CPF.
-        usuario.setPerfil("Cliente");
+        requestValido = new UsuarioRequestDTO(
+                "João Silva",
+                "joao@email.com",
+                "Senha123",
+                "111.444.777-35",
+                "(47) 99999-9999",
+                "Cliente"
+        );
+
+        responseDTO = new UsuarioResponseDTO(
+                1,
+                "João Silva",
+                "joao@email.com",
+                "(47) 99999-9999",
+                "Cliente",
+                LocalDateTime.now()
+        );
     }
 
     @Test
     void deveListarTodosOsUsuariosComSucesso() throws Exception {
-        when(usuarioService.listarTodos()).thenReturn(List.of(usuario));
+        when(usuarioService.listarTodos()).thenReturn(List.of(responseDTO));
 
         mockMvc.perform(get("/api/usuarios"))
                 .andExpect(status().isOk())
@@ -63,7 +75,7 @@ class UsuarioControllerTest {
 
     @Test
     void deveBuscarUsuarioPorIdComSucesso() throws Exception {
-        when(usuarioService.buscarPorId(1)).thenReturn(Optional.of(usuario));
+        when(usuarioService.buscarPorId(1)).thenReturn(Optional.of(responseDTO));
 
         mockMvc.perform(get("/api/usuarios/1"))
                 .andExpect(status().isOk())
@@ -74,7 +86,7 @@ class UsuarioControllerTest {
     }
 
     @Test
-    void deveRetornarNotFoundAoBuscarIdInexistente() throws Exception {
+    void deveRetornarNotFoundAoBuscarUsuarioInexistente() throws Exception {
         when(usuarioService.buscarPorId(99)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/usuarios/99"))
@@ -84,23 +96,89 @@ class UsuarioControllerTest {
     }
 
     @Test
-    void deveCriarNovoUsuarioComSucesso() throws Exception {
-        when(usuarioService.salvar(any(Usuario.class))).thenReturn(usuario);
+    void deveCriarUsuarioComSucesso() throws Exception {
+        when(usuarioService.criar(any(UsuarioRequestDTO.class))).thenReturn(responseDTO);
 
         mockMvc.perform(post("/api/usuarios")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(usuario)))
-                .andExpect(status().isOk()) // Ou isCreated() se ajustado no controller
+                        .content(objectMapper.writeValueAsString(requestValido)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nome").value("João Silva"))
+                .andExpect(jsonPath("$.email").value("joao@email.com"));
+
+        verify(usuarioService, times(1)).criar(any(UsuarioRequestDTO.class));
+    }
+
+    @Test
+    void deveRetornarBadRequestAoCriarUsuarioComDadosInvalidos() throws Exception {
+        UsuarioRequestDTO requestInvalido = new UsuarioRequestDTO(
+                "   ",              // Viola @NotBlank
+                "email-sem-arroba", // Viola @Email
+                "",                 // Viola @NotBlank
+                "000.000.000-00",   // Viola @CPF
+                "",                 // telefone (opcional)
+                ""                  // Viola @NotBlank
+        );
+
+        mockMvc.perform(post("/api/usuarios")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestInvalido)))
+                .andExpect(status().isBadRequest());
+
+        verify(usuarioService, never()).criar(any());
+    }
+
+    @Test
+    void deveAtualizarUsuarioComSucesso() throws Exception {
+        when(usuarioService.atualizar(eq(1), any(UsuarioRequestDTO.class)))
+                .thenReturn(Optional.of(responseDTO));
+
+        mockMvc.perform(put("/api/usuarios/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestValido)))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.nome").value("João Silva"));
 
-        verify(usuarioService, times(1)).salvar(any(Usuario.class));
+        verify(usuarioService, times(1)).atualizar(eq(1), any(UsuarioRequestDTO.class));
+    }
+
+    @Test
+    void deveRetornarBadRequestAoAtualizarUsuarioComDadosInvalidos() throws Exception {
+        UsuarioRequestDTO requestInvalido = new UsuarioRequestDTO(
+                "",
+                "invalido",
+                "",
+                "123.456.789-00",
+                null,
+                ""
+        );
+
+        mockMvc.perform(put("/api/usuarios/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestInvalido)))
+                .andExpect(status().isBadRequest());
+
+        verify(usuarioService, never()).atualizar(any(), any());
+    }
+
+    @Test
+    void deveRetornarNotFoundAoTentarAtualizarUsuarioInexistente() throws Exception {
+        when(usuarioService.atualizar(eq(99), any(UsuarioRequestDTO.class)))
+                .thenReturn(Optional.empty());
+
+        mockMvc.perform(put("/api/usuarios/99")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestValido)))
+                .andExpect(status().isNotFound());
+
+        verify(usuarioService, times(1)).atualizar(eq(99), any(UsuarioRequestDTO.class));
     }
 
     @Test
     void deveDeletarUsuarioComSucesso() throws Exception {
-        when(usuarioService.buscarPorId(1)).thenReturn(Optional.of(usuario));
-        doNothing().when(usuarioService).deletar(1);
+        when(usuarioService.deletar(1)).thenReturn(true);
 
         mockMvc.perform(delete("/api/usuarios/1"))
                 .andExpect(status().isNoContent());
@@ -109,38 +187,12 @@ class UsuarioControllerTest {
     }
 
     @Test
-    void deveRetornarNotFoundAoTentarDeletarIdInexistente() throws Exception {
-        when(usuarioService.buscarPorId(99)).thenReturn(Optional.empty());
+    void deveRetornarNotFoundAoTentarDeletarUsuarioInexistente() throws Exception {
+        when(usuarioService.deletar(99)).thenReturn(false);
 
         mockMvc.perform(delete("/api/usuarios/99"))
                 .andExpect(status().isNotFound());
 
-        verify(usuarioService, never()).deletar(any());
-    }
-
-    @Test
-    void deveAtualizarUsuarioComSucesso() throws Exception {
-        when(usuarioService.buscarPorId(1)).thenReturn(Optional.of(usuario));
-        when(usuarioService.salvar(any(Usuario.class))).thenReturn(usuario);
-
-        mockMvc.perform(put("/api/usuarios/1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(usuario)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1));
-
-        verify(usuarioService, times(1)).salvar(any(Usuario.class));
-    }
-
-    @Test
-    void deveRetornarNotFoundAoTentarAtualizarIdInexistente() throws Exception {
-        when(usuarioService.buscarPorId(99)).thenReturn(Optional.empty());
-
-        mockMvc.perform(put("/api/usuarios/99")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(usuario)))
-                .andExpect(status().isNotFound());
-
-        verify(usuarioService, never()).salvar(any());
+        verify(usuarioService, times(1)).deletar(99);
     }
 }
